@@ -142,7 +142,7 @@
   <!-- ⑥ 配置没填：部署时漏了这一步 -->
   <section id="s-setup" hidden>
     <h1>这一页还没配好</h1>
-    <p class="body">Supabase 的地址和 anon key 还没填进页面顶部的配置区。</p>
+    <p class="body">Supabase 的地址和 publishable key 还没填进页面顶部的配置区。</p>
     <p class="hint key">见 web/auth-landing/README.md 的「配置」一节。</p>
   </section>
 </main>
@@ -152,16 +152,16 @@
   'use strict';
 
   /* ============ 配置 ============ */
-  // SUPABASE_URL 项目 URL；SUPABASE_ANON_KEY anon public key（Project Settings → API）。
+  // SUPABASE_URL 项目 URL；SUPABASE_PUBLISHABLE_KEY publishable key（Project Settings → API Keys）。
   //
   // **这两个值随页面公开发布**，这是链路本身的要求，不是疏忽：Supabase 要把用户的浏览器
   // 302 到本页，页面必须公网可达，能打开页面就能读到这两个值。
-  // anon key 按设计就是公开的（随 App 打包下发、受 RLS 保护、Supabase 官方明确说可暴露在前端），
-  // 所以这不构成额外暴露——真正的门禁是 RLS，不是「藏住 anon key」。
-  // 想轮换：Supabase 控制台 → Project Settings → API → Rotate anon key，
-  // 然后**同时**改这里和 rnapp/.env 的 EXPO_PUBLIC_SUPABASE_ANON_KEY。
+  // publishable key 按设计就是公开的（随 App 打包下发、受 RLS 保护、Supabase 官方明确说可暴露在前端），
+  // 所以这不构成额外暴露——真正的门禁是 RLS，不是「藏住 publishable key」。
+  // 想轮换：Supabase 控制台 → Project Settings → API Keys 创建/轮换 publishable key，
+  // 然后**同时**改这里和 rnapp/.env 的 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY。
   var SUPABASE_URL = 'https://hmpsqgaznuvoqznhusdp.supabase.co';
-  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhtcHNxZ2F6bnV2b3F6bmh1c2RwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3NDQ1MTcsImV4cCI6MjExMDMyMDUxN30.haGvs2QkyERGG0R6V2gchEs6Da8hoqSEPnCzFKR868k";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable__YBkofYeNkGv6H_wKHL4HA__768avQL";
 
   var el = function (id) { return document.getElementById(id); };
   var sections = ['s-error', 's-bare', 's-signup', 's-form', 's-done', 's-setup'];
@@ -240,7 +240,7 @@
 
   // ---- 入口 ----
   function init() {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) { show('s-setup'); return; }
+    if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) { show('s-setup'); return; }
 
     var p = params();
     var code = p.get('error_code') || p.get('error') || '';
@@ -295,7 +295,7 @@
       fetch(SUPABASE_URL.replace(/\/+$/, '') + '/auth/v1/user', {
         method: 'PUT',
         headers: {
-          apikey: SUPABASE_ANON_KEY,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
           Authorization: 'Bearer ' + accessToken,
           'Content-Type': 'application/json'
         },
